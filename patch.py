@@ -572,8 +572,19 @@ OPS = [
     ),
     (
         'modules/launcher/AppBrowserGrid.qml',
-        '    implicitHeight: root.padding * 2 + (root.count === 0 ? root.tileCellHeight * 2 : root.rows * root.tileCellHeight)\n',
-        '    implicitHeight: root.padding * 2 + (root.count === 0 ? (root.lcSections.length > 0 ? 0 : root.tileCellHeight * 2) : root.rows * root.tileCellHeight) + (grid.footerItem?.height ?? 0)\n',
+        [
+            # Caelestia 2.8.0+: the grid stops at maxVisibleRows and scrolls (not Favorites);
+            # the sections below the tiles count toward that, so the cap still holds.
+            (
+                '    implicitHeight: root.padding * 2 + (root.count === 0 ? root.tileCellHeight * 2 : root.visibleRows * root.tileCellHeight)\n',
+                '    implicitHeight: root.padding * 2 + (root.count === 0 && root.lcSections.length === 0 ? root.tileCellHeight * 2 : Math.min(root.rows * root.tileCellHeight + (grid.footerItem?.height ?? 0), root.currentCategory === "favorites" ? Infinity : root.maxVisibleRows * root.tileCellHeight))\n',
+            ),
+            # Caelestia 2.7.x
+            (
+                '    implicitHeight: root.padding * 2 + (root.count === 0 ? root.tileCellHeight * 2 : root.rows * root.tileCellHeight)\n',
+                '    implicitHeight: root.padding * 2 + (root.count === 0 ? (root.lcSections.length > 0 ? 0 : root.tileCellHeight * 2) : root.rows * root.tileCellHeight) + (grid.footerItem?.height ?? 0)\n',
+            ),
+        ],
     ),
     (
         'modules/launcher/AppBrowserGrid.qml',
