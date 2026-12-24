@@ -31,7 +31,7 @@ sys.path.insert(0, os.path.dirname(HERE))
 import heal  # noqa: E402
 
 TAG = "caelestia-plugin-updates"
-VERSION = 2
+VERSION = 3
 REL = "modules/nexus/pages/PluginsPage.qml"
 BLOCK_RE = re.compile(r"^// " + TAG + r":begin v(\d+)\n.*?^// " + TAG + r":orig ([A-Za-z0-9+/=]*)\n// " + TAG + r":end\n", re.S | re.M)
 
@@ -47,6 +47,7 @@ HELPERS = r'''    // Plugins that update from their own GitHub releases get the 
         const v = root.cpuVersion(pluginId);
         return v !== "" && !!installedVersion && PluginStore.compareVersions(installedVersion, v) < 0;
     }
+    readonly property var cpuUpdates: PluginLoader.plugins.filter(p => PluginStore.updatesAvailable.indexOf(p.id) === -1 && root.cpuHasUpdate(p.id, p.version)).map(p => p.id)
     function cpuRefresh() {
         root.cpuProc.running = true;
     }
@@ -72,24 +73,30 @@ HELPERS = r'''    // Plugins that update from their own GitHub releases get the 
 
 '''
 
-ID = "(userDelegate.id || userDelegate.name)"
 OPS = [
+    (REL, "import Quickshell\n", "import Quickshell\nimport Quickshell.Io\n"),
     (REL, '    title: qsTr("Plugins")\n', HELPERS + '    title: qsTr("Plugins")\n'),
     (REL,
-     "    Component.onCompleted: {\n        if (PluginStore.storePlugins.count === 0) {\n",
-     "    Component.onCompleted: {\n        root.cpuRefresh();\n        if (PluginStore.storePlugins.count === 0) {\n"),
+     "    Component.onCompleted: {\n        if (PluginStore.storePlugins.length === 0)\n",
+     "    Component.onCompleted: {\n        root.cpuRefresh();\n        if (PluginStore.storePlugins.length === 0)\n"),
+    # The Updates tab counts and lists them too.
     (REL,
-     "                    isUpdateAvailable: root.isUpdateAvailableFor(userDelegate.id || userDelegate.name, userDelegate.version)\n",
-     f"                    isUpdateAvailable: root.isUpdateAvailableFor(userDelegate.id || userDelegate.name, userDelegate.version) || root.cpuHasUpdate({ID}, userDelegate.version)\n"),
+     '        { key: 2, label: qsTr("Updates"), count: root.updateCount }\n',
+     '        { key: 2, label: qsTr("Updates"), count: root.updateCount + root.cpuUpdates.length }\n'),
     (REL,
-     "                    updateVersionText: root.storeVersionFor(userDelegate.id || userDelegate.name)\n",
-     f"                    updateVersionText: root.storeVersionFor(userDelegate.id || userDelegate.name) || root.cpuVersion({ID})\n"),
+     "            if (root.filter === 2 && PluginStore.updatesAvailable.indexOf(plugin.id) === -1)\n",
+     "            if (root.filter === 2 && PluginStore.updatesAvailable.indexOf(plugin.id) === -1 && root.cpuUpdates.indexOf(plugin.id) === -1)\n"),
     (REL,
-     "                    updateBusy: PluginStore.installing && PluginStore.installingId === (userDelegate.id || userDelegate.name)\n",
-     f"                    updateBusy: (PluginStore.installing && PluginStore.installingId === (userDelegate.id || userDelegate.name)) || root.cpuBusy === {ID}\n"),
+     "                    updateVersion: PluginStore.updateVersionFor(modelData.id, modelData.version)\n",
+     "                    updateVersion: PluginStore.updateVersionFor(modelData.id, modelData.version) || (root.cpuHasUpdate(modelData.id, modelData.version) ? root.cpuVersion(modelData.id) : \"\")\n"),
     (REL,
-     "                    onUpdateRequested: PluginStore.installPlugin(userDelegate.id || userDelegate.name, userDelegate.path, root.storeBranch, userDelegate.restart)\n",
-     f"                    onUpdateRequested: root.cpuHasUpdate({ID}, userDelegate.version) ? root.cpuUpdate({ID}, userDelegate.path) : PluginStore.installPlugin(userDelegate.id || userDelegate.name, userDelegate.path, root.storeBranch, userDelegate.restart)\n"),
+     "                    error: PluginLoader.errorFor(modelData.id || modelData.name)\n"
+     "                    busy: PluginStore.installing && PluginStore.installingId === modelData.id\n",
+     "                    error: PluginLoader.errorFor(modelData.id || modelData.name)\n"
+     "                    busy: (PluginStore.installing && PluginStore.installingId === modelData.id) || root.cpuBusy === modelData.id\n"),
+    (REL,
+     "                    onUpdateRequested: PluginStore.installPlugin(modelData.id, modelData.path, PluginStore.branch, modelData.restart)\n",
+     "                    onUpdateRequested: root.cpuHasUpdate(modelData.id, modelData.version) ? root.cpuUpdate(modelData.id, modelData.path) : PluginStore.installPlugin(modelData.id, modelData.path, PluginStore.branch, modelData.restart)\n"),
 ]
 
 

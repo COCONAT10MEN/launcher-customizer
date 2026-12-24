@@ -28,7 +28,7 @@ import sys
 import tempfile
 
 TAG = "launcher-customizer"
-VERSION = "32"
+VERSION = "33"
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import heal  # noqa: E402  (self-repair when Caelestia changes a little)
@@ -58,17 +58,16 @@ OPS = [
         "    readonly property var lcBaseDefinitions: [\n",
     ),
     (
-        "modules/launcher/services/Categories.qml",
+        'modules/launcher/services/Categories.qml',
+        '    function categoryForApp(app): string {\n',
+        '    readonly property var definitions: LauncherCustomizer.definitionsFor(root.lcBaseDefinitions)\n'
+        '\n'
         '    /// The curated category a desktop entry belongs to, or "other".\n'
-        "    function categoryForApp(app): string {\n",
-        "    readonly property var definitions: LauncherCustomizer.definitionsFor(root.lcBaseDefinitions)\n"
-        "\n"
-        '    /// The curated category a desktop entry belongs to, or "other".\n'
-        "    function categoryForApp(app): string {\n"
+        '    function categoryForApp(app): string {\n'
         '        const lcId = String(app?.id ?? "");\n'
-        "        // Synced with KDE: the first KDE category the app is listed in.\n"
-        "        if (LauncherCustomizer.useKde && lcId.length > 0)\n"
-        "            return LauncherCustomizer.kdeFirst(root.definitions, lcId);\n",
+        '        // Synced with KDE: the first KDE category the app is listed in.\n'
+        '        if (LauncherCustomizer.useKde && lcId.length > 0)\n'
+        '            return LauncherCustomizer.kdeFirst(root.definitions, lcId);\n',
     ),
     (
         "modules/launcher/AppBrowserGrid.qml",
@@ -145,22 +144,33 @@ OPS = [
         '            text: catRoot.modelData?.icon || "apps"\n',
     ),
     (
-        "modules/nexus/pages/PluginsPage.qml",
-        "import qs.modules.nexus.common\n",
-        "import qs.modules.nexus.common\nimport qs.modules.launcher.services\n",
+        'modules/nexus/pages/plugins/PluginDetailPage.qml',
+        'import qs.modules.nexus.common\n',
+        'import qs.modules.nexus.common\n'
+        'import qs.modules.launcher.services\n',
     ),
     (
-        "modules/nexus/pages/PluginsPage.qml",
-        "                                visible: userDelegate.settingsCount > 0\n"
-        "                                onClicked: {\n",
-        "                                // Launcher Customizer has no Nexus settings, but a full editor behind this button.\n"
-        '                                visible: userDelegate.settingsCount > 0 || ((userDelegate.id || userDelegate.name) === "launcher-customizer" && LauncherCustomizer.pluginActive)\n'
-        "                                onClicked: {\n"
-        "                                    // Launcher Customizer has a full editor instead of the settings popup.\n"
-        '                                    if ((userDelegate.id || userDelegate.name) === "launcher-customizer" && LauncherCustomizer.pluginActive) {\n'
-        '                                        LauncherCustomizer.requestEdit("");\n'
-        "                                        return;\n"
-        "                                    }\n",
+        'modules/nexus/pages/plugins/PluginDetailPage.qml',
+        '        SettingsSection {\n'
+        '            Layout.fillWidth: true\n'
+        '            visible: root.installed && root.facts.settingsCount > 0\n',
+        '        // Launcher Customizer: a full editor instead of a settings form.\n'
+        '        SettingsSection {\n'
+        '            Layout.fillWidth: true\n'
+        '            visible: root.installed && root.facts.id === "launcher-customizer" && LauncherCustomizer.pluginActive\n'
+        '            title: qsTr("Settings")\n'
+        '\n'
+        '            NavRow {\n'
+        '                icon: "dashboard_customize"\n'
+        '                label: qsTr("Open the editor")\n'
+        '                status: qsTr("Categories, subcategories, order, icons and app details")\n'
+        '                onClicked: LauncherCustomizer.requestEdit("")\n'
+        '            }\n'
+        '        }\n'
+        '\n'
+        '        SettingsSection {\n'
+        '            Layout.fillWidth: true\n'
+        '            visible: root.installed && root.facts.settingsCount > 0\n',
     ),
     (
         'modules/launcher/items/AppContextMenu.qml',
@@ -949,34 +959,23 @@ OPS = [
     ),
     (
         'modules/launcher/items/AppTile.qml',
-        '                    NameLabel {\n'
-        '                        id: name\n'
-        '\n'
-        '                        anchors.top: parent.top\n'
-        '                        anchors.horizontalCenter: parent.horizontalCenter\n'
-        '                        maxLines: root.labelLines\n'
+        '                        scale: iconBox.height / root.baseIconSize\n'
         '                    }\n',
-        '                    NameLabel {\n'
-        '                        id: name\n'
-        '\n'
-        '                        anchors.top: parent.top\n'
-        '                        anchors.horizontalCenter: parent.horizontalCenter\n'
-        '                        maxLines: root.labelLines\n'
-        '                        // Launcher Customizer: room for the "new" dot before the name.\n'
-        '                        leftPadding: lcNewDot.visible ? 10 : 0\n'
+        '                        scale: iconBox.height / root.baseIconSize\n'
         '                    }\n'
         '\n'
         '                    // Launcher Customizer: installed or updated recently, not opened yet.\n'
+        '                    // On the icon, so the name keeps its full width.\n'
         '                    Rectangle {\n'
-        '                        id: lcNewDot\n'
-        '\n'
         '                        visible: root.lcOn && LauncherCustomizer.isNew(root.modelData?.id ?? "")\n'
-        '                        width: 7\n'
-        '                        height: 7\n'
-        '                        radius: 4\n'
+        '                        x: -3\n'
+        '                        y: -1\n'
+        '                        width: 11\n'
+        '                        height: 11\n'
+        '                        radius: 6\n'
         '                        color: root.lcLabel.a > 0 ? root.lcLabel : Colours.palette.m3primary\n'
-        '                        x: name.x + name.leftPadding + Math.max(0, (name.width - name.leftPadding - name.contentWidth) / 2) - width - 3\n'
-        '                        y: name.y + (root.lineHeight - height) / 2\n'
+        '                        border.width: 2\n'
+        '                        border.color: Colours.palette.m3surface\n'
         '                    }\n',
     ),
     (
@@ -1025,24 +1024,17 @@ OPS = [
     ),
     (
         'modules/nexus/NexusState.qml',
-        '    function selectSubCategory(key: string): void {\n',
-        '    function selectSubCategory(key: string): void {\n'
+        '    function goTo(pageIdx: int, pageKey: string): void {\n',
+        '    function goTo(pageIdx: int, pageKey: string): void {\n'
         '        // Launcher Customizer: ask first when leaving its page with unsaved changes.\n'
-        '        if (LauncherCustomizer.blockLeave(() => selectSubCategory(key)))\n'
+        '        if (pageKey !== "launcherCustomizer" && LauncherCustomizer.blockLeave(() => goTo(pageIdx, pageKey)))\n'
         '            return;\n',
     ),
     (
         'modules/nexus/NexusState.qml',
-        '    function goToPage(pageIdx: int): void {\n',
-        '    function goToPage(pageIdx: int): void {\n'
-        '        if (LauncherCustomizer.blockLeave(() => goToPage(pageIdx)))\n'
-        '            return;\n',
-    ),
-    (
-        'modules/nexus/NexusState.qml',
-        '    function goToSubPage(pageIdx: int, subPageKey: string): void {\n',
-        '    function goToSubPage(pageIdx: int, subPageKey: string): void {\n'
-        '        if (subPageKey !== "launcherCustomizer" && LauncherCustomizer.blockLeave(() => goToSubPage(pageIdx, subPageKey)))\n'
+        '    function resetToRoot(): void {\n',
+        '    function resetToRoot(): void {\n'
+        '        if (LauncherCustomizer.blockLeave(() => resetToRoot()))\n'
         '            return;\n',
     ),
     (
@@ -1050,7 +1042,12 @@ OPS = [
         '    function closeSubPage(): void {\n',
         '    function closeSubPage(): void {\n'
         '        if (LauncherCustomizer.blockLeave(() => closeSubPage()))\n'
-        '            return;\n',
+        '            return;\n'
+        '        // Opened directly, the editor has no page under it: go back to Launcher.\n'
+        '        if (root.openPages.length === 1 && root.openPages[0] === "launcherCustomizer") {\n'
+        '            root.goTo(root.currentPageIdx, "launcher");\n'
+        '            return;\n'
+        '        }\n',
     ),
     (
         'modules/nexus/PageCompRegistry.qml',
@@ -1062,28 +1059,23 @@ OPS = [
     ),
     (
         'modules/nexus/pages/panels/LauncherPanel.qml',
-        '        SectionHeader {\n'
-        '            text: qsTr("Display")\n'
-        '        }\n',
+        '        SettingsSection {\n'
+        '            title: qsTr("Display")\n',
         '        // Launcher Customizer: categories, order and app details.\n'
-        '        SectionHeader {\n'
+        '        SettingsSection {\n'
         '            visible: LauncherCustomizer.pluginActive\n'
-        '            text: qsTr("Categories & apps")\n'
+        '            title: qsTr("Categories & apps")\n'
+        '\n'
+        '            NavRow {\n'
+        '                icon: "dashboard_customize"\n'
+        '                label: qsTr("Launcher Customizer")\n'
+        '                status: qsTr("Categories, subcategories, order, icons and app details")\n'
+        '                onClicked: root.nState.openSubPage("launcherCustomizer")\n'
+        '            }\n'
         '        }\n'
         '\n'
-        '        NavRow {\n'
-        '            visible: LauncherCustomizer.pluginActive\n'
-        '            first: true\n'
-        '            last: true\n'
-        '            icon: "dashboard_customize"\n'
-        '            label: qsTr("Launcher Customizer")\n'
-        '            status: qsTr("Categories, subcategories, order, icons and app details")\n'
-        '            onClicked: root.nState.openSubPage("launcherCustomizer")\n'
-        '        }\n'
-        '\n'
-        '        SectionHeader {\n'
-        '            text: qsTr("Display")\n'
-        '        }\n',
+        '        SettingsSection {\n'
+        '            title: qsTr("Display")\n',
     ),
     (
         'modules/launcher/Content.qml',
@@ -1124,16 +1116,16 @@ OPS = [
         '        attachTo: sortBtn\n'
         '        attachSideX: Menu.Right\n'
         '        thisSideX: Menu.Right\n'
-        '        attachSideY: Menu.Bottom\n'
-        '        thisSideY: Menu.Top\n'
+        '        attachSideY: root.topAnchored ? Menu.Top : Menu.Bottom\n'
+        '        thisSideY: root.topAnchored ? Menu.Bottom : Menu.Top\n'
         '        marginY: Tokens.spacing.extraSmall\n',
         '        // Launcher Customizer: in the classic style it opens upwards from the\n'
         '        // sort button beside the search field.\n'
         '        attachTo: root.modernStyle ? sortBtn : lcSortBtn\n'
         '        attachSideX: Menu.Right\n'
         '        thisSideX: Menu.Right\n'
-        '        attachSideY: root.modernStyle ? Menu.Bottom : Menu.Top\n'
-        '        thisSideY: root.modernStyle ? Menu.Top : Menu.Bottom\n'
+        '        attachSideY: root.topAnchored || !root.modernStyle ? Menu.Top : Menu.Bottom\n'
+        '        thisSideY: root.topAnchored || !root.modernStyle ? Menu.Bottom : Menu.Top\n'
         '        marginY: Tokens.spacing.extraSmall * (root.modernStyle ? 1 : -1)\n',
     ),
     (
@@ -1154,7 +1146,7 @@ OPS = [
         '    }\n'
         '\n'
         '    Keys.onPressed: event => {\n'
-        '        if (!root.lcTypeAnywhere || search.activeFocus || !root.lcPrintable(event))\n'
+        '        if (!root.lcTypeAnywhere || root.windowSwitcherMode || search.activeFocus || !root.lcPrintable(event))\n'
         '            return;\n'
         '        search.forceActiveFocus();\n'
         '        search.insert(search.cursorPosition, event.text);\n'
@@ -1184,24 +1176,30 @@ OPS = [
     ),
     (
         'modules/launcher/Content.qml',
-        '            placeholderText: qsTr("Type \\"%1\\" for commands").arg(GlobalConfig.launcher.actionPrefix)\n',
-        '            placeholderText: root.lcSearchGated && !root.lcSearchOpen ? qsTr("Press / to search") : qsTr("Type \\"%1\\" for commands").arg(GlobalConfig.launcher.actionPrefix)\n'
+        '            placeholderText: root.windowSwitcherMode ? qsTr("Search windows") : qsTr("Type \\"%1\\" for commands").arg(GlobalConfig.launcher.actionPrefix)\n',
+        '            placeholderText: root.windowSwitcherMode ? qsTr("Search windows") : root.lcSearchGated && !root.lcSearchOpen ? qsTr("Press / to search") : qsTr("Type \\"%1\\" for commands").arg(GlobalConfig.launcher.actionPrefix)\n'
         '            // Launcher Customizer: clicking the field opens search.\n'
         '            onPressed: root.lcSearchOpen = true\n',
     ),
     (
         'modules/launcher/Content.qml',
         '            Keys.onPressed: event => {\n'
-        '                if (Windows.isSwitching && text.startsWith(`${GlobalConfig.launcher.actionPrefix}windows `)) {\n',
+        '                if (root.windowSwitcherMode) {\n'
+        '                    event.accepted = root.handleSwitcherKey(event);\n'
+        '                    return;\n'
+        '                }\n',
         '            Keys.onPressed: event => {\n'
+        '                if (root.windowSwitcherMode) {\n'
+        '                    event.accepted = root.handleSwitcherKey(event);\n'
+        '                    return;\n'
+        '                }\n'
         '                // Launcher Customizer: search is closed until "/" (or a click).\n'
         '                if (root.lcSearchGated && !root.lcSearchOpen && search.text === "" && root.lcPrintable(event)) {\n'
         '                    if (event.text === "/")\n'
         '                        root.lcSearchOpen = true;\n'
         '                    event.accepted = true;\n'
         '                    return;\n'
-        '                }\n'
-        '                if (Windows.isSwitching && text.startsWith(`${GlobalConfig.launcher.actionPrefix}windows `)) {\n',
+        '                }\n',
     ),
     (
         'modules/launcher/Content.qml',
@@ -1365,28 +1363,11 @@ OPS = [
     ),
     (
         'modules/launcher/Content.qml',
-        [
-            # Caelestia 2.7.6+: the greeting also hides in the window switcher.
-            (
-                '        visible: root.modernStyle && !root.windowSwitcherMode\n'
-                '        anchors.left: parent.left\n'
-                '        // Line the greeting up with the category labels: the browser adds its\n',
-                '        // Launcher Customizer: the greeting can be hidden or reworded.\n'
-                '        visible: root.modernStyle && !root.windowSwitcherMode && !(LauncherCustomizer.pluginActive && !LauncherCustomizer.showGreeting)\n'
-                '        anchors.left: parent.left\n'
-                '        // Line the greeting up with the category labels: the browser adds its\n',
-            ),
-            # Caelestia 2.7.5
-            (
-                '        visible: root.modernStyle\n'
-                '        anchors.left: parent.left\n'
-                '        // Line the greeting up with the category labels: the browser adds its\n',
-                '        // Launcher Customizer: the greeting can be hidden or reworded.\n'
-                '        visible: root.modernStyle && !(LauncherCustomizer.pluginActive && !LauncherCustomizer.showGreeting)\n'
-                '        anchors.left: parent.left\n'
-                '        // Line the greeting up with the category labels: the browser adds its\n',
-            ),
-        ],
+        '        visible: root.modernStyle && !root.windowSwitcherMode\n'
+        '        anchors.left: parent.left\n',
+        '        // Launcher Customizer: the greeting can be hidden or reworded.\n'
+        '        visible: root.modernStyle && !root.windowSwitcherMode && !(LauncherCustomizer.pluginActive && !LauncherCustomizer.showGreeting)\n'
+        '        anchors.left: parent.left\n',
     ),
     (
         'modules/launcher/Content.qml',

@@ -4,15 +4,17 @@
 
 # launcher-customizer
 
-[![Caelestia KDE](https://img.shields.io/badge/Caelestia_KDE-2.8.0_tested-9bd0cc?style=for-the-badge&labelColor=101418)](https://github.com/caelestia-kde/caelestia)
+[![Caelestia KDE](https://img.shields.io/badge/Caelestia_KDE-3.0.0_tested-9bd0cc?style=for-the-badge&labelColor=101418)](https://github.com/caelestia-kde/caelestia)
 [![KDE Plasma](https://img.shields.io/badge/Plasma_6-1D99F3?logo=kde&logoColor=white&style=for-the-badge&labelColor=101418)](https://kde.org/plasma-desktop)
-[![Version](https://img.shields.io/badge/Version-3.7.1-9bd0cc?style=for-the-badge&labelColor=101418)](metadata.json)
+[![Version](https://img.shields.io/badge/Version-3.8.0-9bd0cc?style=for-the-badge&labelColor=101418)](metadata.json)
 [![License: MIT](https://img.shields.io/badge/License-MIT-9bd0cc?style=for-the-badge&labelColor=101418)](LICENSE)
 
 </div>
 
 > [!NOTE]
-> **Tested and working on Caelestia KDE 2.8.0 (and 2.7.x).** Other versions usually work too. When a
+> **✅ Tested and working on Caelestia KDE 3.0.0.** On 2.8 or older? Use [v3.7.1](https://github.com/COCONAT10MEN/launcher-customizer/releases/tag/v3.7.1).
+>
+> When a
 > Caelestia update moves things around a little, the plugin adapts on its own. If it can't
 > do that safely, it switches itself off, Caelestia keeps working as stock, and it looks for a
 > fixed version right away.
@@ -61,7 +63,7 @@ shortcuts, and the app details themselves. It lives right inside Settings, under
   category. It stays there whatever the sort order.
 - **Spot what's new.** Sort by *Newest first* or *Oldest first*, by when each app was
   installed or last updated (real package dates for pacman and Flatpak). Apps that are
-  new or just updated get a small dot in your theme's colour until you open them.
+  new or just updated get a small dot on their icon until you open them.
 - **Edit the apps themselves.** Change any app's name, description, icon, command,
   arguments, environment variables, work folder or keywords, and choose whether it runs
   in a terminal, as another user, on the dedicated graphics card, or with launch
@@ -113,7 +115,7 @@ shortcuts, and the app details themselves. It lives right inside Settings, under
 
 ## Installation
 
-**Requirements:** Caelestia KDE (tested on 2.7.5 to 2.8.0), `python3`. Optional: `python-fonttools`
+**Requirements:** Caelestia KDE 3.0.0 or newer, `python3`. Optional: `python-fonttools`
 (Material icons in KDE) and `kdialog` (file pickers).
 
 Grab the zip from the [latest release](https://github.com/COCONAT10MEN/launcher-customizer/releases/latest), unzip it and double-click
