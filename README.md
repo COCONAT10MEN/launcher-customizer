@@ -4,15 +4,15 @@
 
 # launcher-customizer
 
-[![Caelestia KDE](https://img.shields.io/badge/Caelestia_KDE-3.0.0_tested-9bd0cc?style=for-the-badge&labelColor=101418)](https://github.com/caelestia-kde/caelestia)
+[![Caelestia KDE](https://img.shields.io/badge/Caelestia_KDE-3.0.1_tested-9bd0cc?style=for-the-badge&labelColor=101418)](https://github.com/caelestia-kde/caelestia)
 [![KDE Plasma](https://img.shields.io/badge/Plasma_6-1D99F3?logo=kde&logoColor=white&style=for-the-badge&labelColor=101418)](https://kde.org/plasma-desktop)
-[![Version](https://img.shields.io/badge/Version-3.8.0-9bd0cc?style=for-the-badge&labelColor=101418)](metadata.json)
+[![Version](https://img.shields.io/badge/Version-3.8.1-9bd0cc?style=for-the-badge&labelColor=101418)](metadata.json)
 [![License: MIT](https://img.shields.io/badge/License-MIT-9bd0cc?style=for-the-badge&labelColor=101418)](LICENSE)
 
 </div>
 
 > [!NOTE]
-> **✅ Tested and working on Caelestia KDE 3.0.0.** On 2.8 or older? Use [v3.7.1](https://github.com/COCONAT10MEN/launcher-customizer/releases/tag/v3.7.1).
+> **✅ Tested and working on Caelestia KDE 3.0.1.** On 3.0.0? Use [v3.8.0](https://github.com/COCONAT10MEN/launcher-customizer/releases/tag/v3.8.0). On 2.8 or older? Use [v3.7.1](https://github.com/COCONAT10MEN/launcher-customizer/releases/tag/v3.7.1).
 >
 > When a
 > Caelestia update moves things around a little, the plugin adapts on its own. If it can't
@@ -115,7 +115,7 @@ shortcuts, and the app details themselves. It lives right inside Settings, under
 
 ## Installation
 
-**Requirements:** Caelestia KDE 3.0.0 or newer, `python3`. Optional: `python-fonttools`
+**Requirements:** Caelestia KDE 3.0.1 or newer, `python3`. Optional: `python-fonttools`
 (Material icons in KDE) and `kdialog` (file pickers).
 
 Grab the zip from the [latest release](https://github.com/COCONAT10MEN/launcher-customizer/releases/latest), unzip it and double-click

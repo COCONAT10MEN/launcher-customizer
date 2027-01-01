@@ -28,7 +28,7 @@ import sys
 import tempfile
 
 TAG = "launcher-customizer"
-VERSION = "33"
+VERSION = "34"
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import heal  # noqa: E402  (self-repair when Caelestia changes a little)
@@ -1079,37 +1079,32 @@ OPS = [
     ),
     (
         'modules/launcher/Content.qml',
-        '            anchors.right: commandsBtn.left\n',
+        '            anchors.right: powerBtn.left\n',
         '            anchors.right: lcSortBtn.left\n',
     ),
     (
         'modules/launcher/Content.qml',
-        '        IconButton {\n'
-        '            id: commandsBtn\n',
+        '        SearchBarButton {\n'
+        '            id: powerBtn\n',
         '        // Launcher Customizer: the classic style has no header, so its sort\n'
-        '        // menu opens from here, next to the commands button.\n'
-        '        IconButton {\n'
+        '        // menu opens from here, next to the power button.\n'
+        '        SearchBarButton {\n'
         '            id: lcSortBtn\n'
         '\n'
-        '            readonly property bool shown: !root.modernStyle && LauncherCustomizer.pluginActive && root.isBrowsing && Boolean(list.currentList?.sortMode)\n'
-        '\n'
-        '            visible: lcSortBtn.shown\n'
-        '            type: IconButton.Text\n'
-        '            implicitWidth: lcSortBtn.shown ? 32 : 0\n'
-        '            implicitHeight: 32\n'
-        '            radius: Tokens.rounding.full\n'
-        '            radiusMorph: false\n'
+        '            visible: !root.modernStyle && LauncherCustomizer.pluginActive && root.isBrowsing && Boolean(list.currentList?.sortMode)\n'
         '            icon: ({ alpha: "sort_by_alpha", custom: "drag_indicator", newest: "new_releases", oldest: "history" })[list.currentList?.sortMode] ?? "trending_up"\n'
+        '            checked: sortMenu.expanded\n'
+        '            Accessible.name: qsTr("Sort apps")\n'
         '\n'
-        '            anchors.verticalCenter: parent.verticalCenter\n'
-        '            anchors.right: commandsBtn.left\n'
-        '            anchors.rightMargin: lcSortBtn.shown ? Tokens.spacing.small : 0\n'
+        '            anchors.right: powerBtn.left\n'
+        '            anchors.rightMargin: visible ? Tokens.spacing.extraSmall : 0\n'
         '\n'
+        '            onVisibleChanged: if (!visible) sortMenu.expanded = false\n'
         '            onClicked: sortMenu.expanded = !sortMenu.expanded\n'
         '        }\n'
         '\n'
-        '        IconButton {\n'
-        '            id: commandsBtn\n',
+        '        SearchBarButton {\n'
+        '            id: powerBtn\n',
     ),
     (
         'modules/launcher/Content.qml',
@@ -1139,7 +1134,7 @@ OPS = [
         '    // are ignored (arrows and Enter still work).\n'
         '    property bool lcSearchOpen: false\n'
         '    readonly property bool lcTypeAnywhere: LauncherCustomizer.pluginActive && LauncherCustomizer.typeToSearch\n'
-        '    readonly property bool lcSearchGated: LauncherCustomizer.pluginActive && !LauncherCustomizer.typeToSearch\n'
+        '    readonly property bool lcSearchGated: LauncherCustomizer.pluginActive && !LauncherCustomizer.typeToSearch && !root.standaloneMode\n'
         '\n'
         '    function lcPrintable(event: var): bool {\n'
         '        return !!event.text && event.text.length === 1 && event.text >= " " && event.text !== "\\x7f" && !(event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier));\n'
@@ -1176,8 +1171,8 @@ OPS = [
     ),
     (
         'modules/launcher/Content.qml',
-        '            placeholderText: root.windowSwitcherMode ? qsTr("Search windows") : qsTr("Type \\"%1\\" for commands").arg(GlobalConfig.launcher.actionPrefix)\n',
-        '            placeholderText: root.windowSwitcherMode ? qsTr("Search windows") : root.lcSearchGated && !root.lcSearchOpen ? qsTr("Press / to search") : qsTr("Type \\"%1\\" for commands").arg(GlobalConfig.launcher.actionPrefix)\n'
+        '            placeholderText: root.windowSwitcherMode ? qsTr("Search windows") : (root.standaloneWallpaperMode ? qsTr("Search wallpapers") : qsTr("Type \\"%1\\" for commands").arg(GlobalConfig.launcher.actionPrefix))\n',
+        '            placeholderText: root.windowSwitcherMode ? qsTr("Search windows") : (root.standaloneWallpaperMode ? qsTr("Search wallpapers") : root.lcSearchGated && !root.lcSearchOpen ? qsTr("Press / to search") : qsTr("Type \\"%1\\" for commands").arg(GlobalConfig.launcher.actionPrefix))\n'
         '            // Launcher Customizer: clicking the field opens search.\n'
         '            onPressed: root.lcSearchOpen = true\n',
     ),
@@ -1363,10 +1358,10 @@ OPS = [
     ),
     (
         'modules/launcher/Content.qml',
-        '        visible: root.modernStyle && !root.windowSwitcherMode\n'
+        '        visible: root.modernStyle && !root.standaloneMode\n'
         '        anchors.left: parent.left\n',
         '        // Launcher Customizer: the greeting can be hidden or reworded.\n'
-        '        visible: root.modernStyle && !root.windowSwitcherMode && !(LauncherCustomizer.pluginActive && !LauncherCustomizer.showGreeting)\n'
+        '        visible: root.modernStyle && !root.standaloneMode && !(LauncherCustomizer.pluginActive && !LauncherCustomizer.showGreeting)\n'
         '        anchors.left: parent.left\n',
     ),
     (
